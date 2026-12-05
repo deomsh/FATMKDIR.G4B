@@ -1,5 +1,5 @@
 !BAT
-#-#+ FATMKDIR.G4B v0.2 (20250726), by deomsh. (Original creation)
+#-#+ FATMKDIR.G4B v0.2.1 (20261205), by deomsh. (Original creation)
 if not exist @uefi &; setlocal && set /a version=*0x8278&0xFFFFFFFF > nul &; if %version%>=20170505 && endlocal ! echo Grub4dos version %version% too old, use version 20170505 or later && endlocal && goto :eof
 if /i "%~1"=="" && call :help "smallhelp" && goto :eof
 setlocal && set *
@@ -39,7 +39,7 @@ if "%tdir%"=="/" && echo && echo Directory is '/' - FATMKDIR.G4B /? for HELP && 
 shift
 call :optargs %* &; if %result%==0 && echo && goto :eov
 delmod -l fat > nul && set INSMOD=fat ! set INSMOD=INSMOD &; delmod -l ATTRIBFT.LLL > nul &; if %INSMOD%==fat && set INSMOD=%INSMOD%;ATTRIBFT.LLL ! set INSMOD=ATTRIBFT.LLL
-if exist LFN && delmod -l ATTRIBFT.LLL > nul |; if not exist %batchsrc%ATTRIBFT.LLL && echo ATTRIBFT.LLL not found, mandatory with switch '/LFN' && set result=0 && goto :eov ! insmod %batchsrc%ATTRIBFT.LLL > nul || echo insmod can not load %batchsrc%ATTRIBFT.LLL && set result=0 && goto :eof
+if exist LFN &; delmod -l ATTRIBFT.LLL > nul |; if not exist %batchsrc%ATTRIBFT.LLL && echo ATTRIBFT.LLL not found, mandatory with switch '/LFN' && set result=0 && goto :eov ! insmod %batchsrc%ATTRIBFT.LLL > nul || echo insmod can not load %batchsrc%ATTRIBFT.LLL && set result=0 && goto :eof
 echo -e "%tdir%" | set tdir= &; set "tdir=%tdir:~1,-1%"
 set "tdir=%tdir%" &; set /a pathlen=%@retval%+1 > nul &; if %pathlen%>=256 && echo Long File Name PATH is too long: length of LFN-PATH: %pathlen% chars && set result=0 && goto :eov
 echo -n > (md)%mdmem%+1 && echo -e "%tdir%" > (md)%mdmem%+1 && cat --skip=1 --locate=\x22\x0D\x0A --replace=\x0D\x0A\x00 --number=1 (md)%mdmem%+1 > nul
@@ -396,7 +396,7 @@ if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B "(hd0,0)/Program Files" /lfn 
 if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B "(hd0,0)/Program Files" /lfn
 if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B (hd0,0)/Program\ Files /lfn
 clear ;; pager on
-echo FATMKDIR.G4B v0.2 (20250726), by deomsh. (Original creation)
+echo FATMKDIR.G4B v0.2.1 (20261205), by deomsh. (Original creation)
 echo Function: front-end for Grubutil 'FAT', function 'mkdir'
 echo FATMKDIR.G4B [--mdbase=sector] [DEVICE][/]PATH[/] switches
 echo FATMKDIR.G4B /? (this screen)
