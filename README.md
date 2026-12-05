@@ -1,4 +1,4 @@
-## FATMKDIR.G4B v0.2 (20250726)
+## FATMKDIR.G4B v0.2.1 (20261205)
 
 <pre><code>Function: front-end for Grubutil 'FAT', function 'mkdir'
 FATMKDIR.G4B [--mdbase=sector] [DEVICE][/]PATH[/] switches
@@ -55,6 +55,9 @@ More information and download:
 https://github.com/deomsh/ATTRIBFT.LLL  
 
 ### HISTORY
+Version 0.2.1  
+BUGFIX: no longer working without ATTRIBFT.LLL in case of SFN only  
+
 Version 0.2  
 NEW: FAT (and ATTRIBFT.LLL if used) not unloaded afterwards if already loaded with insmod  
 NEW: make directories containing grub4dos-operators (except forbidden chars/ filename)  
@@ -66,7 +69,7 @@ Version 0.1
 First published version  
 
 ### SCREENSHOTS
-![TEXTSTAT G4B FATMKDIR G4B](https://github.com/user-attachments/assets/f6c54720-2c1a-4872-ad63-f8df9231ae11)
+<img width="1002" height="516" alt="FATMKDIR G4B v0 2 1 version and textstat" src="https://github.com/user-attachments/assets/6b6ab034-a710-498b-9736-485c1b39cfa7" />
 
 Basic functions compared with function 'mkdir' of grubutil FAT: making more than one directory at once and making a Long File Name with switch /lfn. Switch /t for testing first (no '>')
 
