@@ -1,5 +1,5 @@
 !BAT
-#-#+ FATMKDIR.G4B v0.2.1 (20261205), by deomsh. (Original creation)
+#-#+ FATMKDIR.G4B v0.2.2 (20261222), by deomsh. (Original creation)
 if not exist @uefi &; setlocal && set /a version=*0x8278&0xFFFFFFFF > nul &; if %version%>=20170505 && endlocal ! echo Grub4dos version %version% too old, use version 20170505 or later && endlocal && goto :eof
 if /i "%~1"=="" && call :help "smallhelp" && goto :eof
 setlocal && set *
@@ -62,8 +62,9 @@ if not exist SFN && set test=1 && cat --skip=1 (md)%mdmem%+1 | call :parsetd &; 
 if not exist SFN && if not %lfncatch%==1 && set test= && echo -n > (md)%mdmem%+1 && pause --wait=0 %tdiroke% > (md)%mdmem%+1 && set tdiroke= && cat (md)%mdmem%+1 | call :parsetd &; if %result%==0 && goto :eov
 if exist SFN && cat --skip=1 (md)%mdmem%+1 | call :parsetd &; if %result%==0 && goto :eov
 if not exist SFN && if %lfncatch%==1 && echo -e Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not a valid 8+3 Short File Name && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
-if exist SFN && if not %SFN%==/SFN:@ &; if not %lfnoke%==N if not %larg%>=13 || echo Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not valid && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
-if exist SFN && if %SFN%==/SFN:@ &; if not %lfnoke%==N if not %lfnadd%==N if not %larg%>=13 || echo Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not valid && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
+if exist SFN && if not %SFN%==/SFN:@ && if not %lfncatch%==1 &; if not %lfnoke%==N if not %larg%>=13 || echo Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not valid && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
+#BUG#if exist SFN && if not %SFN%==/SFN:@ &; if not %lfnoke%==N if not %larg%>=13 || echo Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not valid && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
+if exist SFN && if %SFN%==/SFN:@ && &; if not %lfnoke%==N if not %lfnadd%==N if not %larg%>=13 || echo Abort: Directory$[0x00]"$[]'%arg%'$[0x00]"$[]is not valid && echo Use FATMKDIR.G4B /? for HELP && set result=0 && goto :eov
 goto :eov
 #----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # SUB-ROUTINES
@@ -132,7 +133,8 @@ echo && echo Unspecified error on command-line && set result=0 && echo && goto :
 :parsetd
 if "%~1"=="" && goto :eof
 set arg= && set larg= && set argname= && set largname= && set argext= && set largext= && set lfncatch= && set lfnadd= && set gotomsg= && set sfndir= && set lfnoke=
-set lfndir= && set getsfn=
+set lfndir= && set getsfn= && set lfnarg=
+#BUG#set lfndir= && set getsfn=
 #NONEED#if not exist mdsfnadd && set mdsfnadd=0 && set mdsfnerr=0
 ## Remove quotes from filename with %~n1/%~x1 and combine
 set "argname=%~n1" &; call Fn.11 "%argname%" "\ " && echo -e "%argname%" | set argname= &; set "argname=%argname:~1,-1%"
@@ -151,15 +153,20 @@ if exist SFN && if not exist LFN && if %lfncatch%==1 && call Fn.11 "%~1" "~" && 
 if exist SFN && if not exist LFN && if %lfncatch%==1 && if %SFN%==/SFN:@ && call Fn.11 "%~1" "#" && echo Abort: Directory$[0x00]"$[]'%~1'$[0x00]"$[]contains '#' %NULL% && Use FATMKDIR.G4B /? for HELP %NULL% && set lfnadd=N && goto :eof
 if exist LFN && if %lfncatch%==1 && if not exist lfnarg &; call Fn.11 "%~1" "?" && pause --wait=0 "%~1" > (md)%mdmem%+1 && cat --locate=? --replace== (md)%mdmem%+1 > nul && cat (md)%mdmem%+1 | set lfnarg= &; set "lfnarg=%lfnarg:~1,-1%"
 if exist LFN && if %lfncatch%==1 && if not exist lfnarg &; set "lfnarg=%~1"
-if exist LFN &; if exist lfnarg && setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%lfnarg%" ! setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%~1" &; if exist result && endlocal && set "lfndir=%~1" && set arg=%result% ! if not %lfncatch%==1 && endlocal && set /u "arg=%arg%" ! endlocal && set getsfn=N
+if exist LFN &; if exist lfnarg && setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%lfnarg%" ! setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%~1" &; if exist result && if exist lfnarg && endlocal && set "lfndir=%lfnarg%" && set arg=%result% ! if exist result && endlocal && set "lfndir=%~1" && set arg=%result% ! if not %lfncatch%==1 && endlocal && set /u "arg=%arg%" ! endlocal && set getsfn=N
+#BUG#if exist LFN &; if exist lfnarg && setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%lfnarg%" ! setlocal && ATTRIBFT.LLL getsfn "%tdev%%%td%/%~1" &; if exist result && endlocal && set "lfndir=%~1" && set arg=%result% ! if not %lfncatch%==1 && endlocal && set /u "arg=%arg%" ! endlocal && set getsfn=N
 if exist LFN && if not %getsfn%==N && if not exist lfnarg &; fat dir %tdev%%%td%/%arg% > nul && setlocal && ATTRIBFT.LLL getlfn "%tdev%%%td%/%arg%" &; if exist result && endlocal && set "lfndir=%result%" ! endlocal
 #BAD#if exist LFN && if exist lfndir && setlocal && ATTRIBFT.LLL getlfn input="%output%" "%tdev%%%td%/%arg%" &; if exist result && endlocal && set "lfndir=%result%" && set "output=%output%" ! endlocal && set "output=%output%"
-if exist SFN && if %lfncatch%==1 && if not exist lfndir && set gotomsg= && setlocal && call :lfn2sfn "%~1" &; endlocal && set sfndir=%sfndir% && set "lfile2=%lfile2%" && set "gotomsg=%gotomsg%" && set lfnoke=%lfnoke% &; if not exist gotomsg && set arg=%sfndir% && set "larg=%lfile2%" && set sfndir= && set lfile2= ! %gotomsg%
+if exist SFN && if %lfncatch%==1 && if not exist lfndir && set gotomsg= &; if exist lfnarg && setlocal && call :lfn2sfn "%lfnarg%" ! setlocal && call :lfn2sfn "%~1" &; endlocal && set sfndir=%sfndir% && set "lfile2=%lfile2%" && set "gotomsg=%gotomsg%" && set lfnoke=%lfnoke% &; if not exist gotomsg && set arg=%sfndir% && set "larg=%lfile2%" && set sfndir= && set lfile2= ! %gotomsg%
+#BUG#if exist SFN && if %lfncatch%==1 && if not exist lfndir && set gotomsg= && setlocal && call :lfn2sfn "%~1" &; endlocal && set sfndir=%sfndir% && set "lfile2=%lfile2%" && set "gotomsg=%gotomsg%" && set lfnoke=%lfnoke% &; if not exist gotomsg && set arg=%sfndir% && set "larg=%lfile2%" && set sfndir= && set lfile2= ! %gotomsg%
 ## Existence target directory as filename:
-if exist %tdev%%%td%/%arg% &; if exist LFN && echo -e Abort:$[0x00]"$[]'%tdev%%%lfntd%/%~1'$[0x00]"$[]is an existing filename %NULL% ! echo Abort: '%tdev%%%td%/%arg%' is an existing filename %NULL% &; set result=0 && goto :eof
-if exist SFN && if %lfncatch%==1 && if %lfnoke%==N && echo -e Abort: Short File Name of$[0x00]"$[]'%tdev%%%td%/%~1'$[0x00]"$[]not available %NULL% && set result=0 && goto :eof
+if exist %tdev%%%td%/%arg% &; if exist LFN && if exist lfnarg && echo -e Abort:$[0x00]"$[]'%tdev%%%lfntd%/%lfnarg%'$[0x00]"$[]is an existing filename %NULL% ! if exist LFN && echo -e Abort:$[0x00]"$[]'%tdev%%%lfntd%/%~1'$[0x00]"$[]is an existing filename %NULL% ! echo Abort: '%tdev%%%td%/%arg%' is an existing filename %NULL% &; set result=0 && goto :eof
+#BUG#if exist %tdev%%%td%/%arg% &; if exist LFN && echo -e Abort:$[0x00]"$[]'%tdev%%%lfntd%/%~1'$[0x00]"$[]is an existing filename %NULL% ! echo Abort: '%tdev%%%td%/%arg%' is an existing filename %NULL% &; set result=0 && goto :eof
+if exist SFN && if %lfncatch%==1 && if %lfnoke%==N &; if exist lfnarg && echo -e Abort: Short File Name of$[0x00]"$[]'%tdev%%%td%/%lfnarg%'$[0x00]"$[]not available %NULL% ! echo -e Abort: Short File Name of$[0x00]"$[]'%tdev%%%td%/%~1'$[0x00]"$[]not available %NULL% && set result=0 && goto :eof
+#BUG#if exist SFN && if %lfncatch%==1 && if %lfnoke%==N && echo -e Abort: Short File Name of$[0x00]"$[]'%tdev%%%td%/%~1'$[0x00]"$[]not available %NULL% && set result=0 && goto :eof
 ## Existence target directory:
-fat dir %tdev%%%td%/%arg% > nul &; if exist LFN && if exist lfndir && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%lfndir%$[0x00]" %NULL% ! if exist LFN && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%arg%$[0x00]" %NULL% ! echo Directory exists: %tdev%%%td%/%arg% %NULL% &; if %LFN%==/LFN:case && if not %lfncatch%==1 && goto :skiptd ! if exist LFN && if not exist lfndir && goto :makelfndir ! goto :skiptd
+fat dir %tdev%%%td%/%arg% > nul &; if exist LFN && if exist lfndir && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%lfndir%$[0x00]" %NULL% ! if exist LFN && if exist lfnarg && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%lfnarg%$[0x00]" %NULL% ! if exist LFN && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%arg%$[0x00]" %NULL% ! echo Directory exists: %tdev%%%td%/%arg% %NULL% &; if %LFN%==/LFN:case && if not %lfncatch%==1 && goto :skiptd ! if exist LFN && if not exist lfndir && goto :makelfndir ! goto :skiptd
+#BUG#fat dir %tdev%%%td%/%arg% > nul &; if exist LFN && if exist lfndir && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%lfndir%$[0x00]" %NULL% ! if exist LFN && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%arg%$[0x00]" %NULL% ! echo Directory exists: %tdev%%%td%/%arg% %NULL% &; if %LFN%==/LFN:case && if not %lfncatch%==1 && goto :skiptd ! if exist LFN && if not exist lfndir && goto :makelfndir ! goto :skiptd
 #BAD#fat dir %tdev%%%td%/%arg% > nul &; if exist LFN && if exist lfndir && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%lfndir%$[0x00]" %NULL% ! if exist LFN && echo -e Directory exists:$[0x00]"$[]%tdev%%%lfntd%/%arg%$[0x00]" %NULL% ! echo Directory exists: %tdev%%%td%/%arg% %NULL% &; if %LFN%==/LFN:case && if not %lfncatch%==1 && goto :skiptd ! if exist LFN && goto :makelfndir ! goto :skiptd
 echo %act%make target-directory %tdev%%%td%/%arg% %NULL%
 #MAYBE#if exist LFN && echo %act%make target-directory %tdev%%%lfntd%/%arg% %NULL% ! echo %act%make target-directory %tdev%%%td%/%arg% %NULL%
@@ -173,18 +180,23 @@ if %waittime%>=7 && echo Make directory failed: %tdev%%%td%/%arg% && set lfnoke=
 fat dir %tdev%%%td%/%arg% > nul || set /a waittime=%waittime%+1 > nul && goto :tdagain
 :makelfndir
 if %LFN%==/LFN:case && if not %lfncatch%==1 && setlocal && set /u higharg=%~1 &; if %higharg%==%~1 && endlocal ! endlocal && set lfncatch=1
-if %LFN%==/LFN:@ && if not %lfncatch%==1 && if not exist lfndir &; setlocal && call Fn.11 "%~1" "~" && call :sfn@2lfn "%tdev%%%td%/%~1" &; if exist lfndir && endlocal && set "lfndir=%lfndir%" && set lfncatch=1 ! endlocal
+if %LFN%==/LFN:@ && if not %lfncatch%==1 && if not exist lfndir &; setlocal && call Fn.11 "%~1" "~" &; if exist lfnarg && call :sfn@2lfn "%tdev%%%td%/%lfnarg%" ! call :sfn@2lfn "%tdev%%%td%/%~1" &; if exist lfndir && endlocal && set "lfndir=%lfndir%" && set lfncatch=1 ! endlocal
+#BUG#if %LFN%==/LFN:@ && if not %lfncatch%==1 && if not exist lfndir &; setlocal && call Fn.11 "%~1" "~" && call :sfn@2lfn "%tdev%%%td%/%~1" &; if exist lfndir && endlocal && set "lfndir=%lfndir%" && set lfncatch=1 ! endlocal
 #notanymore#if exist LFN && if %lfncatch%==1 && if not exist lfndir && fat dir %tdev%%%td%/%~1 > nul && setlocal && ATTRIBFT.LLL getntcasebyte "%tdev%%%td%/%~1" &; if exist result && if %result%==0x0 && endlocal ! if exist result && if not %result%==0x0 && endlocal && set lfncatch= ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal && set result=0 ! echo Can not make directory LFN '%~1' && endlocal && set result=0
-if exist LFN && if %lfncatch%==1 && if not exist lfndir && echo -e %act%make directory LFN:$[0x0]"$[]%~1$[0x0]" $[0x08]%arg% %NULL%
+if exist LFN && if %lfncatch%==1 && if not exist lfndir &; if exist lfnarg && echo -e %act%make directory LFN:$[0x0]"$[]%lfnarg%$[0x0]" $[0x08]%arg% %NULL% ! echo -e %act%make directory LFN:$[0x0]"$[]%~1$[0x0]" $[0x08]%arg% %NULL%
+#BUG#if exist LFN && if %lfncatch%==1 && if not exist lfndir && echo -e %act%make directory LFN:$[0x0]"$[]%~1$[0x0]" $[0x08]%arg% %NULL%
 if %LFN%==/LFN && if %lfncatch%==1 && if exist lfndir && echo -e %act%make directory LFN:$[0x0]"$[]%lfndir%$[0x0]"$[0x08]%arg% %NULL%
 if %LFN%==/LFN:@ && if %lfncatch%==1 && if exist lfndir && echo -e %act%make directory LFN:$[0x0]"$[]%lfndir%$[0x0]"$[0x08]%~1 %NULL%
 if not %t%==/t &; if %LFN%==/LFN && if %lfncatch%==1 && if exist lfndir && setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%lfndir%" "%arg%" &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal && set result=0 ! echo Can not make directory LFN $[0x0]"$[]'%lfndir%'$[0x0]" && endlocal && set result=0
 if not %t%==/t &; if %LFN%==/LFN:@ && if %lfncatch%==1 && if exist lfndir && setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%lfndir%" "%~1" &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal && set result=0 ! echo Can not make directory LFN $[0x0]"$[]'%lfndir%'$[0x0]" && endlocal && set result=0
-if not %t%==/t &; if exist LFN && if %lfncatch%==1 && if not exist lfndir && setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%~1" "%arg%" &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal ! echo Can not make directory LFN $[0x00]"$[]'%~1'$[0x00]" && endlocal
+if not %t%==/t &; if exist LFN && if %lfncatch%==1 && if not exist lfndir &; if exist lfnarg && setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%lfnarg%" "%arg%" ! setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%~1" "%arg%" &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal ! if exist lfnarg && echo Can not make directory LFN $[0x00]"$[]'%lfnarg%'$[0x00]" && endlocal ! echo Can not make directory LFN $[0x00]"$[]'%~1'$[0x00]" && endlocal
+#BUG#if not %t%==/t &; if exist LFN && if %lfncatch%==1 && if not exist lfndir && setlocal && ATTRIBFT.LLL makelfn "%tdev%%%td%/%~1" "%arg%" &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" && endlocal ! echo Can not make directory LFN $[0x00]"$[]'%~1'$[0x00]" && endlocal
 #BAD#if not %t%==/t &; if exist LFN && if %lfncatch%==1 && if not exist lfndir && setlocal && ATTRIBFT.LLL makelfn input="%output%" "%tdev%%%td%/%~1" %arg% &; if exist result && endlocal ! if exist message && echo $[0x00]"$[]%message%$[0x00]" ! echo Can not make directory LFN '%~1' && endlocal
 :skiptd
-if exist SFN && if %SFN%==/SFN:@ && if %lfncatch%==1 && if %lfnoke%==Y && if not %lfnadd%==Y && setlocal && call :lfnadd "%~1" &; endlocal && set lfnadd=%lfnadd% &; if %lfnadd%=N && set result=0 && goto :eof
-set td=%td%/%arg% && if exist LFN &; if %lfncatch%==1 && if not exist lfndir && set "lfntd=%lfntd%/%~1" ! if exist lfndir && set "lfntd=%lfntd%/%lfndir%" ! set "lfntd=%lfntd%/%arg%"
+if exist SFN && if %SFN%==/SFN:@ && if %lfncatch%==1 && if %lfnoke%==Y && if not %lfnadd%==Y &; if exist lfnarg && setlocal && call :lfnadd "%lfnarg%" ! setlocal && call :lfnadd "%~1" &; endlocal && set lfnadd=%lfnadd% &; if %lfnadd%=N && set result=0 && goto :eof
+#BUG#if exist SFN && if %SFN%==/SFN:@ && if %lfncatch%==1 && if %lfnoke%==Y && if not %lfnadd%==Y && setlocal && call :lfnadd "%~1" &; endlocal && set lfnadd=%lfnadd% &; if %lfnadd%=N && set result=0 && goto :eof
+set td=%td%/%arg% && if exist LFN &; if %lfncatch%==1 && if exist lfndir && set "lfntd=%lfntd%/%lfndir%" ! if %lfncatch%==1 && if exist lfnarg && set "lfntd=%lfntd%/%lfnarg%" ! if %lfncatch%==1 && set "lfntd=%lfntd%/%~1" ! set "lfntd=%lfntd%/%arg%"
+#BUG#set td=%td%/%arg% && if exist LFN &; if %lfncatch%==1 && if not exist lfndir && set "lfntd=%lfntd%/%~1" ! if exist lfndir && set "lfntd=%lfntd%/%lfndir%" ! set "lfntd=%lfntd%/%arg%"
 if exist SFN && if %lfnoke%==N && set result=0 && goto :eof
 shift
 goto :parsetd
@@ -396,7 +408,7 @@ if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B "(hd0,0)/Program Files" /lfn 
 if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B "(hd0,0)/Program Files" /lfn
 if "%~1"=="smallhelp" && echo Example FATMKDIR.G4B (hd0,0)/Program\ Files /lfn
 clear ;; pager on
-echo FATMKDIR.G4B v0.2.1 (20261205), by deomsh. (Original creation)
+echo FATMKDIR.G4B v0.2.2 (20261222), by deomsh. (Original creation)
 echo Function: front-end for Grubutil 'FAT', function 'mkdir'
 echo FATMKDIR.G4B [--mdbase=sector] [DEVICE][/]PATH[/] switches
 echo FATMKDIR.G4B /? (this screen)
