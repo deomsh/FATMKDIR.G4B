@@ -1,4 +1,4 @@
-## FATMKDIR.G4B v0.2.1 (20261205)
+## FATMKDIR.G4B v0.2.2 (20261222)
 
 <pre><code>Function: front-end for Grubutil 'FAT', function 'mkdir'
 FATMKDIR.G4B [--mdbase=sector] [DEVICE][/]PATH[/] switches
@@ -51,10 +51,12 @@ Example FATMKDIR.G4B "(hd0,0)/if exist MORE && echo MORE ! echo .LESS" /LFN</cod
 #### ATTRIBFT.LLL
 
 Concept of 'Loosely Linked Library' is an idea of Wonko the Sane (Jaclaz)  
-More information and download:  
-https://github.com/deomsh/ATTRIBFT.LLL  
+More information and download: https://github.com/deomsh/ATTRIBFT.LLL  
 
 ### HISTORY
+Version 0.2.2  
+BUGFIX: no longer working with "=" or escaped '\=' in Long File Name  
+
 Version 0.2.1  
 BUGFIX: no longer working without ATTRIBFT.LLL in case of SFN only  
 
@@ -69,24 +71,23 @@ Version 0.1
 First published version  
 
 ### SCREENSHOTS
-<img width="1002" height="516" alt="FATMKDIR G4B v0 2 1 version and textstat" src="https://github.com/user-attachments/assets/6b6ab034-a710-498b-9736-485c1b39cfa7" />
+<img width="1122" height="507" alt="afbeelding" src="https://github.com/user-attachments/assets/95b7f6a2-27fc-4b35-941b-bf423f1d6af6" />
 
-Basic functions compared with function 'mkdir' of grubutil FAT: making more than one directory at once and making a Long File Name with switch /lfn. Switch /t for testing first (no '>')
-
+#### Basic functions compared with function 'mkdir' of grubutil FAT: making more than one directory at once and making a Long File Name with switch /lfn. Switch /t for testing first (no '>')
 ![FAT mkdir compared with FATMKDIR G4B making more than one directory at once and Long File Name with -l I](https://github.com/user-attachments/assets/95adec4e-57ac-4ee9-b0d5-3b69e4b80de0)
 
-FATMKDIR.G4B making case in Short File Names as Long File Name with switch /lfn:case
-
+#### FATMKDIR.G4B making case in Short File Names as Long File Name with switch /lfn:case
 ![FATMKDIR G4B making Long File Name as case of Short File Names with -lfn=case II](https://github.com/user-attachments/assets/7cf8865e-b556-4bbc-9b69-2ff5870967b4)
 
-Special Feature 1: with switch /sfn@ make Short File Name directories from Long File Names and store LFN's as external attribute in xxxxxx#1 files. FATLSDIR.G4B reads tem out with swithches /sfn@ and /s
-
+#### Special Feature 1: with switch /sfn@ make Short File Name directories from Long File Names and store LFN's as external attribute in xxxxxx#1 files. FATLSDIR.G4B reads tem out with swithches /sfn@ and /s
 ![FATMKDIR make SFN directories from LFN's and LFN's stored in #-files with switch -sfn@ and FATLSDIR -sfn@ -s shows them II](https://github.com/user-attachments/assets/9c5e4c45-3101-4ef9-8509-831b296e08da)
 
-Special Feature 2: with switch /lfn@ make Long File Names from stored LFN's as external attribute in xxxxxx#1 files. FATLSDIR.G4B reads tem out with swithches /lfn and /s
-
+#### Special Feature 2: with switch /lfn@ make Long File Names from stored LFN's as external attribute in xxxxxx#1 files. FATLSDIR.G4B reads tem out with swithches /lfn and /s
 ![FATMKDIR make LFN's to SFN directories from LFN's stored in #-files with switch -lfn@ and FATLSDIR -lfn -s shows them III](https://github.com/user-attachments/assets/2d68d9a1-16fa-4b22-a0de-8f8940b778b6)
 
-Example of making Long File Name directory containg grub4dos operators (if not forbidden chars)
-
+#### Example of making Long File Name directory containg grub4dos operators (if not forbidden chars)
 ![FATMKDIR G4B making Long File Name containing grub4dos operators (with ls and ATTRIBFT G4B)](https://github.com/user-attachments/assets/1ab35a0e-49d8-4c19-86ba-04155806a29d)
+
+#### Example of making Long File Name path with escaped spaces/=
+<img width="1125" height="743" alt="afbeelding" src="https://github.com/user-attachments/assets/b536b580-f352-4a9b-aad4-3ceba013528c" />
+
